@@ -1,0 +1,10 @@
+.git
+.github
+.env
+vendor
+tests
+composer.json
+composer.lock
+phpunit.xml
+README.md
+*.log
