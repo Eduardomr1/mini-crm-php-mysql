@@ -1,4 +1,7 @@
 /config/db_local.php
+.env
+/vendor/
+.phpunit.result.cache
 *.log
 .DS_Store
 Thumbs.db
