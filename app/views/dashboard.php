@@ -10,16 +10,19 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
         <a class="navbar-brand" href="index.php?ruta=dashboard">Mini CRM</a>
-        <div class="navbar-nav ml-auto">
-            <span class="navbar-text mr-3">Hola, <?= htmlspecialchars($_SESSION['usuario_nombre']) ?></span>
-            <a class="btn btn-outline-light btn-sm" href="index.php?ruta=logout">Cerrar Sesion</a>
+        <div class="navbar-nav ml-auto align-items-center">
+            <span class="navbar-text mr-3">Hola, <?= Security::e($_SESSION['usuario_nombre'] ?? '') ?></span>
+            <form action="index.php?ruta=logout" method="POST" class="d-inline">
+                <?= Security::csrfField() ?>
+                <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesion</button>
+            </form>
         </div>
     </div>
 </nav>
 
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Listado de Prospectos & Clientes</h2>
+        <h2>Listado de Prospectos &amp; Clientes</h2>
         <a href="index.php?ruta=clientes/crear" class="btn btn-success">+ Nuevo Prospecto</a>
     </div>
 
@@ -49,18 +52,28 @@
                         <tr><td colspan="7" class="text-center py-4 text-muted">No hay registros para mostrar.</td></tr>
                     <?php else: ?>
                         <?php foreach ($clientes as $c): ?>
+                            <?php
+                                $estadoSeguro = ClienteValidator::esEstadoValido($c['estado'] ?? null)
+                                    ? $c['estado']
+                                    : 'nuevo';
+                                $idSeguro = (int) ($c['id'] ?? 0);
+                            ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($c['nombre']) ?></strong></td>
-                                <td><?= htmlspecialchars($c['empresa'] ?: '-') ?></td>
+                                <td><strong><?= Security::e($c['nombre'] ?? '') ?></strong></td>
+                                <td><?= Security::e(!empty($c['empresa']) ? $c['empresa'] : '-') ?></td>
                                 <td>
-                                    <small><?= htmlspecialchars($c['email']) ?><br><?= htmlspecialchars($c['telefono'] ?: '-') ?></small>
+                                    <small><?= Security::e($c['email'] ?? '') ?><br><?= Security::e(!empty($c['telefono']) ? $c['telefono'] : '-') ?></small>
                                 </td>
-                                <td><span class="badge badge-<?= $c['estado'] ?>"><?= strtoupper(str_replace('_', ' ', $c['estado'])) ?></span></td>
-                                <td>$<?= number_format($c['valor_estimado'], 2) ?></td>
-                                <td><small class="text-muted"><?= htmlspecialchars($c['agente_nombre']) ?></small></td>
+                                <td><span class="badge badge-<?= Security::e($estadoSeguro) ?>"><?= Security::e(strtoupper(str_replace('_', ' ', $estadoSeguro))) ?></span></td>
+                                <td>$<?= number_format((float) ($c['valor_estimado'] ?? 0), 2) ?></td>
+                                <td><small class="text-muted"><?= Security::e($c['agente_nombre'] ?? '') ?></small></td>
                                 <td>
-                                    <a href="index.php?ruta=clientes/editar&id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary">Editar</a>
-                                    <a href="index.php?ruta=clientes/eliminar&id=<?= $c['id'] ?>" onclick="return confirm('¿Eliminar prospecto?');" class="btn btn-sm btn-outline-danger">Borrar</a>
+                                    <a href="index.php?ruta=clientes/editar&id=<?= $idSeguro ?>" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <form action="index.php?ruta=clientes/eliminar" method="POST" class="d-inline js-confirm-form" data-confirm="¿Eliminar prospecto?">
+                                        <?= Security::csrfField() ?>
+                                        <input type="hidden" name="id" value="<?= $idSeguro ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Borrar</button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -70,5 +83,7 @@
         </div>
     </div>
 </div>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
